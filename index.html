@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فحص ما بعد فرش الطبقة النهائية</title>
+<style>
+:root{--ink:#14202b;--mut:#5b6773;--line:#c9d1d9;--bg:#f2f4f6;--card:#fff;--ac:#0b5cad;--ok:#1a7f45;--no:#c0392b;--na:#6b7280}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:12px 12px 90px}
+h1{font-size:19px;text-align:center;margin:8px 0 0}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--ac)}
+label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=text],input[type=date],input[type=number],textarea{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:90px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fixed{padding:10px;border:1px solid var(--line);border-radius:8px;background:#eef1f4}
+.q{padding:10px 0;border-top:1px solid #e6eaee}
+.q:first-of-type{border-top:0}
+.t{display:block;margin-bottom:7px;font-weight:600}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.opts.r{grid-template-columns:repeat(3,1fr)}
+.o{position:relative;display:block}
+.o input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.o span.lb{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+.bx{display:inline-block;width:18px;height:18px;border:1.5px solid #333;border-radius:3px;position:relative;flex:none}
+.o input:checked+span.lb{font-weight:700;color:#fff}
+.o input:checked+span.lb .bx{background:#fff;border-color:#fff}
+.o input:checked+span.lb .bx::after{content:"✓";position:absolute;inset:-3px 0 0 0;text-align:center;font-size:16px;line-height:20px;color:#000}
+.o.y input:checked+span.lb{background:var(--ok);border-color:var(--ok)}
+.o.n input:checked+span.lb{background:var(--no);border-color:var(--no)}
+.o.a input:checked+span.lb{background:var(--na);border-color:var(--na)}
+.o.k input:checked+span.lb{background:var(--ac);border-color:var(--ac)}
+.o input:focus-visible+span.lb{outline:3px solid #7fb2ff}
+.note{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.sec{font-weight:700;background:#e4e9ee;margin:10px -12px 0;padding:6px 12px;font-size:14px}
+.btn{font:inherit;border:0;border-radius:10px;padding:12px 16px;min-height:46px;cursor:pointer}
+.pri{background:var(--ac);color:#fff;font-weight:700}
+.sec2{background:#e4e9ee;color:var(--ink)}
+.ph{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.ph figure{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.ph img{width:100%;height:130px;object-fit:cover;display:block}
+.ph input{border:0;border-top:1px solid var(--line);border-radius:0;font-size:14px;padding:8px}
+.ph button{width:100%;border:0;border-top:1px solid var(--line);background:#fafafa;padding:8px;font:inherit;color:var(--no)}
+.sigs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sig canvas{width:100%;height:110px;border:1px solid var(--line);border-radius:8px;background:#fff;touch-action:none;display:block}
+.sig .nm{margin-top:6px}
+.sig button{margin-top:4px;font-size:13px;padding:6px 10px;min-height:34px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:8px;justify-content:center}
+.bar .btn{flex:1;max-width:340px}
+.help{font-size:12.5px;color:var(--mut)}
+.printonly{display:none}
+#pp{display:none;margin-top:12px}
+#pp h1{font-size:16px;margin-bottom:8px}
+
+@page{size:A4;margin:8mm}
+@media print{
+ body{background:#fff;font-size:10pt;line-height:1.25}
+ .wrap{max-width:none;padding:0}
+ .bar,.noprint,.help,#addph,.ph button,.sig button{display:none!important}
+ .printonly{display:block}
+ .card{border:0;border-radius:0;padding:0;margin:0 0 4px}
+ .card h2{display:none}
+ h1{font-size:14pt;margin:0}
+ .sub{margin-bottom:5px;font-size:9pt}
+ input[type=text],input[type=date],input[type=number],textarea{border:0;border-bottom:1px solid #666;border-radius:0;padding:2px 4px;font-size:10.5pt;background:none}
+ .hd{display:grid;grid-template-columns:auto 1fr;border:1px solid #333}
+ .hd>*{border-bottom:1px solid #333;padding:2px 6px;min-height:22px}
+ .hd>label{background:#eee;font-weight:700;margin:0;color:#000;font-size:10pt;border-left:1px solid #333}
+ .hd>*:nth-last-child(-n+2){border-bottom:0}
+ .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .fixed{border:0;background:none;padding:0}
+ .qs{border:1px solid #333}
+ .sec{margin:0;background:#bbb;border-bottom:1px solid #333;padding:0 6px;font-size:9.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .q{display:flex;align-items:center;justify-content:space-between;padding:0 6px;border-top:0;border-bottom:1px solid #333;break-inside:avoid;min-height:22px}
+ .t{margin:0;font-weight:400;flex:1;font-size:10pt}
+ .opts,.opts.r{display:flex;gap:0;flex:none}
+ .opts .o{width:20mm}
+ .o span.lb{border:0;min-height:0;font-size:9.5pt;justify-content:flex-start;background:none!important;color:#000!important;font-weight:400!important}
+ .bx{width:3.4mm;height:3.4mm;border:1px solid #000;border-radius:0}
+ .o input:checked+span.lb .bx{background:#fff!important;border-color:#000!important}
+ .o input:checked+span.lb .bx::after{font-size:12pt;line-height:3.4mm;inset:-1px 0 0 0;color:#000}
+ .row2{border:1px solid #333;padding:2px 6px;margin-top:3px}
+ .row2 .opts{display:flex;flex-wrap:wrap;gap:0 4mm}
+ .row2 .opts .o{width:auto}
+ textarea{min-height:0;height:24mm;border:1px solid #333;resize:none}
+ .sigs{margin-top:3px;border:1px solid #333;padding:4px 6px}
+ .sig canvas{height:20mm;border:0;border-bottom:1px solid #888;border-radius:0}
+ .sig input{border:0}
+ .phpage{break-before:page}
+ .ph{grid-template-columns:1fr 1fr;gap:6mm}
+ .ph figure{border:1px solid #333;break-inside:avoid}
+ .ph img{height:62mm}
+ .ph input{border:0;border-top:1px solid #333;font-size:10pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<h1>نموذج فحص ما بعد فرش الطبقة النهائية</h1>
+<div class="sub">(Wearing Course — Type III) — يُعبأ في اليوم التالي للفرش</div>
+
+<div class="card">
+ <h2>البيانات</h2>
+ <div class="hd">
+  <label class="f" style="margin:0">المهندسان</label>
+  <div class="two"><input type="text" id="eng1" placeholder="المهندس 1" autocomplete="off"><input type="text" id="eng2" placeholder="المهندس 2" autocomplete="off"></div>
+  <label class="f" style="margin:0" for="loc">الموقع</label>
+  <input type="text" id="loc" autocomplete="off">
+  <label class="f" style="margin:0">نوع الأسفلت</label>
+  <div class="fixed">Type III</div>
+  <label class="f" style="margin:0" for="pdate">تاريخ الفرش</label>
+  <input type="date" id="pdate">
+  <label class="f" style="margin:0" for="trucks">عدد الشاحنات</label>
+  <input type="number" inputmode="numeric" id="trucks" min="0">
+ </div>
+</div>
+
+<div class="card">
+ <h2>الفحص</h2>
+ <div class="qs" id="qs"></div>
+ <p class="note noprint">نعم = سليم / لا = يوجد خلل (اكتب التفاصيل في الملاحظات). الفحص مشياً على الأقدام، وخاصة المناهيل والقليات.</p>
+ <p class="note printonly">نعم = سليم / لا = يوجد خلل (اكتب التفاصيل في الملاحظات). الفحص مشياً على الأقدام، وخاصة المناهيل والقليات.</p>
+</div>
+
+<div class="card">
+ <h2>الطريق والنتيجة</h2>
+ <div class="row2">
+  <b>حالة الطريق:</b>
+  <div class="opts r" id="road"></div>
+  <input type="text" id="opentime" placeholder="تاريخ / وقت الفتح" autocomplete="off" style="margin-top:6px">
+ </div>
+ <div class="row2" style="margin-top:8px">
+  <b>النتيجة:</b>
+  <div class="opts r" id="result"></div>
+ </div>
+</div>
+
+<div class="card">
+ <h2>ملاحظات وصور</h2>
+ <label class="f" for="notes">ملاحظات</label>
+ <textarea id="notes"></textarea>
+ <div class="row2 noprint" style="border:0;padding:0;margin-top:10px">
+  <label class="o k" style="display:inline-block;width:auto"><input type="checkbox" id="hasph"><span class="lb" style="padding:0 14px"><i class="bx"></i> صور مرفقة</span></label>
+ </div>
+ <div id="addph" style="display:none;margin-top:8px">
+  <label class="btn sec2" style="display:inline-block">إضافة صور<input type="file" id="file" accept="image/*" multiple style="display:none"></label>
+  <p class="note">الصور تُدرج في صفحة ثانية عند التصدير. لا تُحفظ الصور عند إغلاق الصفحة.</p>
+ </div>
+</div>
+
+<div class="card">
+ <h2>التوقيع</h2>
+ <div class="sigs">
+  <div class="sig"><b style="font-size:13px">توقيع المهندس (1)</b><canvas id="s1"></canvas><input class="nm" type="text" id="sn1" placeholder="الاسم"><button class="btn sec2" data-c="s1">مسح</button></div>
+  <div class="sig"><b style="font-size:13px">توقيع المهندس (2)</b><canvas id="s2"></canvas><input class="nm" type="text" id="sn2" placeholder="الاسم"><button class="btn sec2" data-c="s2">مسح</button></div>
+ </div>
+</div>
+
+<div class="phpage" id="pp"><h1>صور الفحص</h1><div class="ph" id="phprint"></div></div>
+
+<div class="card noprint help">
+ <b>للحصول على PDF:</b> اضغط «تصدير PDF».<br>
+ آيفون: مشاركة ← طباعة ← قرّب الصورة بإصبعين ← مشاركة ← حفظ في الملفات.<br>
+ أندرويد: الطابعة ← حفظ كملف PDF.
+</div>
+</div>
+
+<div class="bar">
+ <button class="btn sec2" id="reset">نموذج جديد</button>
+ <button class="btn pri" id="pdf">تصدير PDF</button>
+</div>
+
+<script>
+const Q=[["السطح",["هل السطح ناعم؟","هل السطح خالٍ من الشقوق؟","هل السطح خالٍ من المناطق الخشنة؟","هل الفواصل (الوصلات) سليمة؟","هل تم الدحل بشكل مكتمل؟","هل الأسفلت ملتصق مع الكربستون بدون أي فراغات؟"]],
+["التصريف",["هل الموقع خالٍ من تجمع المياه؟","هل القليات نظيفة؟","هل أغطية القليات بمستوى السطح؟"]],
+["المناهيل",["هل أغطية المناهيل ثابتة؟","هل مناسيب المناهيل بمستوى السطح؟","هل أغطية المناهيل نظيفة وخالية من الأسفلت؟"]],
+["الموقع",["هل الأرصفة والحواف نظيفة وغير متضررة؟","هل الموقع نظيف؟","هل الحواجز واللوحات في أماكنها؟"]]];
+const YN=[["y","نعم"],["n","لا"],["a","لا ينطبق"]];
+function opt(name,val,txt,cls,type){return `<label class="o ${cls}"><input type="${type||'radio'}" name="${name}" value="${val}"><span class="lb"><i class="bx"></i>${txt}</span></label>`}
+let h="",n=0;
+Q.forEach(([s,items])=>{h+=`<div class="sec">${s}</div>`;items.forEach(t=>{n++;h+=`<div class="q"><span class="t">${n}. ${t}</span><div class="opts">${YN.map(([c,l])=>opt('q'+n,l,l,c)).join('')}</div></div>`})});
+document.getElementById('qs').innerHTML=h;
+document.getElementById('road').innerHTML=opt('road','مغلق','مغلق','k')+opt('road','مفتوح','مفتوح','k');
+document.getElementById('result').innerHTML=opt('res','مقبول','مقبول','y')+opt('res','مقبول بملاحظات','مقبول بملاحظات','a')+opt('res','مرفوض','مرفوض','n');
+
+const KEY='postpaving_v1';
+const $=i=>document.getElementById(i);
+const fields=['eng1','eng2','loc','pdate','trucks','opentime','notes','sn1','sn2'];
+function save(){try{const d={f:{},r:{},c:$('hasph').checked,s:{s1:sig.s1.dirty?$('s1').toDataURL():'',s2:sig.s2.dirty?$('s2').toDataURL():''}};
+ fields.forEach(f=>d.f[f]=$(f).value);
+ document.querySelectorAll('input[type=radio]:checked').forEach(r=>d.r[r.name]=r.value);
+ localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;
+ fields.forEach(f=>{if(d.f&&d.f[f]!=null)$(f).value=d.f[f]});
+ Object.entries(d.r||{}).forEach(([k,v])=>{const e=[...document.getElementsByName(k)].find(x=>x.value===v);if(e)e.checked=true});
+ $('hasph').checked=!!d.c;$('addph').style.display=d.c?'block':'none';
+ ['s1','s2'].forEach(k=>{if(d.s&&d.s[k]){const im=new Image();im.onload=()=>{sig[k].ctx.drawImage(im,0,0,$(k).width,$(k).height);sig[k].dirty=true};im.src=d.s[k]}})}catch(e){}}
+
+const sig={};
+function initSig(id){const c=$(id),ctx=c.getContext('2d');sig[id]={ctx,dirty:false};
+ function size(){const r=c.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1);if(c.width!==Math.round(r.width*dpr)&&r.width>0){const keep=sig[id].dirty?c.toDataURL():null;c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);ctx.lineWidth=2.2*dpr;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#000';if(keep){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,c.width,c.height);im.src=keep}}}
+ size();addEventListener('resize',size);
+ let down=false;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.addEventListener('pointerdown',e=>{size();down=true;c.setPointerCapture(e.pointerId);const[x,y]=pos(e);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+.1,y+.1);ctx.stroke();sig[id].dirty=true;e.preventDefault()});
+ c.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=pos(e);ctx.lineTo(x,y);ctx.stroke();e.preventDefault()});
+ const up=()=>{if(down){down=false;save()}};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);}
+initSig('s1');initSig('s2');
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const id=b.dataset.c,c=$(id);sig[id].ctx.clearRect(0,0,c.width,c.height);sig[id].dirty=false;save()});
+
+let photos=[];
+function renderPh(){const g=$('phprint');g.innerHTML='';const show=$('hasph').checked&&photos.length;$('pp').style.display=show?'block':'none';
+ const box=document.createElement('div');box.className='ph';
+ photos.forEach((p,i)=>{const f=document.createElement('figure');const im=new Image();im.src=p.src;const t=document.createElement('input');t.type='text';t.placeholder='تعليق / الموقع';t.value=p.c;t.oninput=()=>p.c=t.value;const b=document.createElement('button');b.textContent='حذف';b.onclick=()=>{photos.splice(i,1);renderPh()};f.append(im,t,b);box.append(f)});
+ g.replaceWith(box);box.id='phprint';}
+function shrink(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.78))};im.onerror=()=>res(null);im.src=r.result};r.onerror=()=>res(null);r.readAsDataURL(file)})}
+$('file').addEventListener('change',async e=>{for(const f of e.target.files){const s=await shrink(f);if(s)photos.push({src:s,c:''})}e.target.value='';renderPh()});
+$('hasph').addEventListener('change',()=>{$('addph').style.display=$('hasph').checked?'block':'none';renderPh();save()});
+
+document.addEventListener('input',save);document.addEventListener('change',save);
+$('pdf').onclick=()=>{save();renderPh();try{window.print()}catch(e){alert('تعذر فتح الطباعة')}};
+$('reset').onclick=()=>{if(!confirm('مسح كل البيانات وبدء نموذج جديد؟'))return;try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+restore();renderPh();
+</script>
+</body>
+</html>
