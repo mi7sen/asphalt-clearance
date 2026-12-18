@@ -17,6 +17,3 @@ Live: https://mi7sen.github.io/asphalt-clearance/
 - `sw.js` — offline cache. Change `VERSION` when fonts or icons change.
 - `manifest.webmanifest`, `icons/` — home-screen install.
 - `fonts/` — Tajawal (SIL Open Font License, see `fonts/OFL-Tajawal.txt`).
-
-## Logo
-Upload `logo.png` next to `index.html`, then in `index.html` set `logo: 'logo.png'` in `ORG`.

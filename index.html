@@ -25,11 +25,7 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:16px;line-height:1.5;padding-top:env(safe-area-inset-top)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:720px;margin:0 auto;padding:8px 12px calc(100px + env(safe-area-inset-bottom))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 2px}
-.org{display:flex;align-items:center;gap:8px;min-width:0}
-.org img{width:42px;height:42px;object-fit:contain;flex:none}
-.org .o1{font-size:12px;color:var(--mut);line-height:1.25}
-.org .o2{font-size:15px;font-weight:700;line-height:1.3}
+.top{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:6px 2px 2px}
 .rep{text-align:left;font-size:11px;color:var(--mut);line-height:1.3;flex:none}
 .rep b{display:block;font-size:13px;color:var(--ink);direction:ltr}
 h1{font-size:19px;text-align:center;margin:8px 0 0;line-height:1.35}
@@ -120,7 +116,6 @@ input:focus,textarea:focus{outline:2px solid #7fb2ff;outline-offset:0;border-col
 <body>
 <div class="wrap">
 <header class="top">
- <div class="org"><img id="logo" alt="" hidden><div><div class="o1" id="orgL1"></div><div class="o2" id="orgL2"></div><div class="o1" id="orgL3" hidden></div></div></div>
  <div class="rep">رقم التقرير<b id="repno">—</b></div>
 </header>
 <h1>نموذج فحص ما بعد فرش الطبقة النهائية</h1>
@@ -191,9 +186,6 @@ input:focus,textarea:focus{outline:2px solid #7fb2ff;outline-offset:0;border-col
 'use strict';
 (function () {
 // ================= Settings =================
-// To add the MPW logo: upload logo.png next to index.html and set logo: 'logo.png'.
-const ORG = { l1: 'دولة الكويت', l2: 'وزارة الأشغال العامة', l3: '', logo: '' };
-
 const Q = [
  ['السطح', ['هل السطح ناعم؟', 'هل السطح خالٍ من الشقوق؟', 'هل السطح خالٍ من المناطق الخشنة؟', 'هل الفواصل (الوصلات) سليمة؟', 'هل تم الدحل بشكل مكتمل؟', 'هل الأسفلت ملتصق مع الكربستون بدون أي فراغات؟']],
  ['التصريف', ['هل الموقع خالٍ من تجمع المياه؟', 'هل القليات نظيفة؟', 'هل أغطية القليات بمستوى السطح؟']],
@@ -523,11 +515,6 @@ document.addEventListener('change', (e) => {
   updProgress(); markStarted(); saveState();
  } else if (t.id === 'hasph') { st.hasph = t.checked; updPhSec(); saveState(); }
 });
-function applyOrg() {
- $('orgL1').textContent = ORG.l1; $('orgL2').textContent = ORG.l2;
- $('orgL3').textContent = ORG.l3; $('orgL3').hidden = !ORG.l3;
- if (ORG.logo) { const l = $('logo'); l.onerror = () => { l.hidden = true; }; l.src = ORG.logo; l.hidden = false; }
-}
 function applyState() {
  FIELDS.forEach((k) => { $(k).value = st.f[k] || ''; });
  document.querySelectorAll('input[type=radio]').forEach((r) => { r.checked = st.r[r.name] === r.value; });
@@ -682,23 +669,19 @@ function snapshot() {
   inspDate: fmtDT(st.started || Date.now())
  };
 }
-function drawHeadBand(x, d, logo) {
- let rx = MR;
- if (logo) { DC(x, logo, MR - 17, 6.5, 17, 15); rx = MR - 19.5; }
- T(x, ORG.l1, rx, 9.5, { pt: 9, bold: 1 }); T(x, ORG.l2, rx, 14.2, { pt: 10, bold: 1 });
- if (ORG.l3) T(x, ORG.l3, rx, 18.8, { pt: 8.5, color: '#333' });
- LVl(x, 'رقم التقرير:', d.reportNo, ML, 9.5, 9);
- LVl(x, 'تاريخ الفحص:', d.inspDate, ML, 14.2, 9);
- L(x, ML, 22.5, MR, 22.5, 0.45, '#0b5cad');
+function drawHeadBand(x, d) {
+ T(x, 'نموذج فحص ما بعد فرش الطبقة النهائية', PW / 2, 11, { pt: 15, bold: 1, align: 'center' });
+ T(x, '(Wearing Course — Type III) — يُعبأ في اليوم التالي للفرش', PW / 2, 16.5, { pt: 8.5, color: '#444', align: 'center' });
+ LVr(x, 'رقم التقرير:', d.reportNo, MR, 22, 9);
+ LVl(x, 'تاريخ الفحص:', d.inspDate, ML, 22, 9);
+ L(x, ML, 25, MR, 25, 0.45, '#0b5cad');
 }
-function drawP1(x, d, logo) {
+function drawP1(x, d) {
  const out = { link: null, overflow: false };
- drawHeadBand(x, d, logo);
- T(x, 'نموذج فحص ما بعد فرش الطبقة النهائية', PW / 2, 28.5, { pt: 15, bold: 1, align: 'center' });
- T(x, '(Wearing Course — Type III) — يُعبأ في اليوم التالي للفرش', PW / 2, 34, { pt: 8.5, color: '#444', align: 'center' });
+ drawHeadBand(x, d);
 
  // ---- details table
- let y = 37.5; const rh = 7.4, lw = 30, vR = MR - lw, vw = vR - ML, half = vw / 2;
+ let y = 28.5; const rh = 7.4, lw = 30, vR = MR - lw, vw = vR - ML, half = vw / 2;
  const labels = ['المهندسان', 'الموقع', 'نوع الأسفلت', 'تاريخ الفرش', 'عدد الشاحنات'];
  R(x, vR, y, lw, rh * labels.length, { fill: '#eef0f2', stroke: null });
  labels.forEach((lab, i) => { T(x, lab, MR - 2, y + i * rh + rh / 2, { pt: 9.5, bold: 1 }); if (i) L(x, ML, y + i * rh, MR, y + i * rh); });
@@ -770,7 +753,7 @@ function drawP1(x, d, logo) {
  y += prh + 2;
 
  // ---- notes
- const nh = 25.5, avail = nh - 6.5;
+ const nh = 34.5, avail = nh - 6.5;
  R(x, ML, y, MR - ML, nh, { lw: 0.3 }); T(x, 'ملاحظات:', MR - 2, y + 3.4, { pt: 9.5, bold: 1 });
  let lines = [], pt = 10, lh = 0, fit = false;
  for (const p of [10, 9.5, 9, 8.5, 8]) { lines = WR(x, d.notes, MR - ML - 4, p); lh = p * 0.3528 * 1.5; pt = p; if (lines.length * lh <= avail) { fit = true; break; } }
@@ -789,20 +772,16 @@ function drawP1(x, d, logo) {
  });
  return out;
 }
-function drawPageHead(x, d, title, logo) {
- let rx = MR;
- if (logo) { DC(x, logo, MR - 12, 5, 12, 11); rx = MR - 14; }
- T(x, ORG.l2, rx, 10, { pt: 9.5, bold: 1 });
- LVl(x, 'رقم التقرير:', d.reportNo, ML, 10, 9);
- T(x, title, PW / 2, 17, { pt: 13, bold: 1, align: 'center' });
+function drawPageHead(x, d, title) {
+ T(x, title, PW / 2, 11, { pt: 13, bold: 1, align: 'center' });
  const dv = d.pdate || '—', dw = tw(x, dv, 9) + tw(x, 'تاريخ الفرش:', 9) + 1.5;
- LVl(x, 'تاريخ الفرش:', dv, ML, 22.8, 9, '#333');
- FT(x, 'الموقع: ' + (d.loc || '—'), MR, 22.8, MR - ML - dw - 8, { pt: 9, color: '#333' });
- L(x, ML, 26.5, MR, 26.5, 0.45, '#0b5cad');
+ LVl(x, 'تاريخ الفرش:', dv, ML, 18, 9, '#333');
+ FT(x, 'الموقع: ' + (d.loc || '—'), MR, 18, MR - ML - dw - 8, { pt: 9, color: '#333' });
+ L(x, ML, 21.5, MR, 21.5, 0.45, '#0b5cad');
 }
-async function drawPhotoPage(x, d, list, start, logo) {
- drawPageHead(x, d, 'صور الفحص', logo);
- const cols = [[108, 92], [10, 92]], rows = [30, 116, 202], ch = 83, ih = 64;
+async function drawPhotoPage(x, d, list, start) {
+ drawPageHead(x, d, 'صور الفحص');
+ const cols = [[108, 92], [10, 92]], rows = [25, 112, 199], ch = 85, ih = 66;
  for (let k = 0; k < list.length; k++) {
   const p = list[k], cx = cols[k % 2][0], cw = cols[k % 2][1], cy = rows[k >> 1];
   R(x, cx, cy, cw, ch, { stroke: '#8a949e', lw: 0.3 });
@@ -886,19 +865,18 @@ function fileName(d) {
 async function buildPDF() {
  await fontsReady();
  const d = snapshot();
- let logo = null; if (ORG.logo) { try { logo = await loadImg(ORG.logo); } catch (e) {} }
  [d.sigImg1, d.sigImg2] = await Promise.all([trimSig(d.sig1), trimSig(d.sig2)]);
  const pages = [];
- const p1 = newPage(); const r1 = drawP1(p1.x, d, logo); pages.push(Object.assign(p1, { annots: r1.link ? [r1.link] : [] }));
+ const p1 = newPage(); const r1 = drawP1(p1.x, d); pages.push(Object.assign(p1, { annots: r1.link ? [r1.link] : [] }));
  if (r1.overflow) {
   let rest = WR(p1.x, d.notes, MR - ML, 10.5);
   while (rest.length) {
-   const p = newPage(); drawPageHead(p.x, d, 'الملاحظات (النص كاملاً)', logo);
-   let y = 34, i = 0; while (i < rest.length && y <= 284) { T(p.x, rest[i], MR, y, { pt: 10.5 }); y += 5.4; i++; }
+   const p = newPage(); drawPageHead(p.x, d, 'الملاحظات (النص كاملاً)');
+   let y = 28, i = 0; while (i < rest.length && y <= 284) { T(p.x, rest[i], MR, y, { pt: 10.5 }); y += 5.4; i++; }
    rest = rest.slice(i); pages.push(Object.assign(p, { annots: [] }));
   }
  }
- for (let i = 0; i < d.photos.length; i += 6) { const p = newPage(); await drawPhotoPage(p.x, d, d.photos.slice(i, i + 6), i, logo); pages.push(Object.assign(p, { annots: [] })); }
+ for (let i = 0; i < d.photos.length; i += 6) { const p = newPage(); await drawPhotoPage(p.x, d, d.photos.slice(i, i + 6), i); pages.push(Object.assign(p, { annots: [] })); }
  pages.forEach((p, i) => drawFooter(p.x, d, i + 1, pages.length));
  const out = [];
  for (const p of pages) { const j = await toJpeg(p.c, 0.9); out.push({ jpg: j.bytes, w: j.w, h: j.h, annots: p.annots, blob: j.blob }); p.c.width = 1; p.c.height = 1; }
@@ -985,7 +963,7 @@ async function init() {
  if (!st.f.pdate) st.f.pdate = yesterday();
  saveState();
  initSig('s1'); initSig('s2');
- applyOrg(); applyState();
+ applyState();
  await loadPhotos(); renderPhotos();
  showInstall(); registerSW();
 }
