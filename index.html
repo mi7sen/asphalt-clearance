@@ -44,6 +44,8 @@ input:focus,textarea:focus{outline:2px solid #7fb2ff;outline-offset:0;border-col
 .locrow input{flex:1;min-width:0}
 .coords{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;background:#eef6ee;border:1px solid #cfe5d2;border-radius:10px;padding:4px 10px}
 .coords a{color:var(--ok);direction:ltr;font-weight:700}
+.req{color:var(--no);font-weight:700}
+input.bad{border-color:var(--no)!important;background:#fff5f5}
 .lnk{background:none;border:0;color:var(--no);font:inherit;font-size:14px;padding:6px 8px;cursor:pointer}
 .sec{font-weight:700;background:#e4e9ee;margin:10px -12px 0;padding:6px 12px;font-size:14px}
 .q{padding:10px 0;border-top:1px solid #e6eaee;scroll-margin-top:90px}
@@ -127,8 +129,8 @@ input:focus,textarea:focus{outline:2px solid #7fb2ff;outline-offset:0;border-col
  <h2>البيانات</h2>
  <label class="f">المهندسان</label>
  <div class="two"><input type="text" id="eng1" placeholder="المهندس (1)" autocomplete="off" aria-label="المهندس 1"><input type="text" id="eng2" placeholder="المهندس (2)" autocomplete="off" aria-label="المهندس 2"></div>
- <label class="f" for="loc">الموقع</label>
- <div class="locrow"><input type="text" id="loc" placeholder="اسم الطريق / من – إلى" autocomplete="off"><button type="button" class="btn sec2" id="gps"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>GPS</span></button></div>
+ <label class="f" for="loc">الموقع <span class="req">* إلزامي</span></label>
+ <div class="locrow"><input type="text" id="loc" placeholder="اسم الطريق / من – إلى" autocomplete="off" required aria-required="true"><button type="button" class="btn sec2" id="gps"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>GPS</span></button></div>
  <div class="coords" id="coords" hidden><a id="maplink" target="_blank" rel="noopener"></a><button type="button" class="lnk" id="clrgps">إزالة</button></div>
  <label class="f">نوع الأسفلت</label>
  <div class="fixed">Type III</div>
@@ -502,6 +504,7 @@ function onField(t) {
  if (!FIELDS.includes(t.id)) return false;
  st.f[t.id] = t.value;
  if (t.id === 'eng1' || t.id === 'eng2') { saveProfile(); updSigNames(); }
+ if (t.id === 'loc' && t.value.trim()) t.classList.remove('bad');
  markStarted(); saveState(); return true;
 }
 document.addEventListener('input', (e) => { onField(e.target); });
@@ -519,6 +522,7 @@ function applyState() {
  FIELDS.forEach((k) => { $(k).value = st.f[k] || ''; });
  document.querySelectorAll('input[type=radio]').forEach((r) => { r.checked = st.r[r.name] === r.value; });
  document.querySelectorAll('.q.miss').forEach((q) => q.classList.remove('miss'));
+ $('loc').classList.remove('bad');
  $('hasph').checked = !!st.hasph; $('repno').textContent = st.reportNo;
  updCoords(); updOpenRow(); updPhSec(); updSigNames(); updProgress();
  sig.s1.load(st.sig.s1); sig.s2.load(st.sig.s2);
@@ -535,10 +539,10 @@ function check() {
  const out = [], f = st.f, r = st.r;
  const miss = [], no = [];
  for (let i = 1; i <= QN; i++) { if (!r['q' + i]) miss.push(i); if (r['q' + i] === 'n') no.push(i); }
+ if (!f.loc.trim()) out.push({ t: 'الموقع غير مكتوب (إلزامي)', el: $('loc'), block: true });
  if (miss.length) out.push({ t: `أسئلة بدون إجابة: ${miss.join('، ')}`, el: document.querySelector(`.q[data-n="${miss[0]}"]`), qs: miss });
  const noEng = []; if (!f.eng1.trim()) noEng.push('(1)'); if (!f.eng2.trim()) noEng.push('(2)');
  if (noEng.length) out.push({ t: `اسم المهندس ${noEng.join(' و ')} غير مكتوب`, el: $(f.eng1.trim() ? 'eng2' : 'eng1') });
- if (!f.loc.trim()) out.push({ t: 'الموقع غير مكتوب', el: $('loc') });
  if (!f.pdate) out.push({ t: 'تاريخ الفرش غير محدد', el: $('pdate') });
  if (!String(f.trucks).trim()) out.push({ t: 'عدد الشاحنات غير مكتوب', el: $('trucks') });
  if (!r.road) out.push({ t: 'حالة الطريق غير محددة', el: $('roadGrp') });
@@ -924,6 +928,11 @@ function showExport(res) {
 $('export').onclick = async () => {
  const issues = check();
  document.querySelectorAll('.q.miss').forEach((q) => q.classList.remove('miss'));
+ if (issues.some((i) => i.block)) {
+  $('loc').classList.add('bad');
+  await modal({ title: 'لا يمكن التصدير', body: 'الموقع إلزامي. اكتب الموقع ثم صدّر الملف.', list: issues.map((i) => i.t), buttons: [{ t: 'إكمال التعبئة', v: 'fix', cls: 'pri' }] });
+  goFix(issues); return;
+ }
  if (issues.length) {
   const r = await modal({ title: 'قبل التصدير', body: 'يوجد ما يحتاج مراجعة:', list: issues.map((i) => i.t), buttons: [{ t: 'إكمال التعبئة', v: 'fix', cls: 'pri' }, { t: 'تصدير على أي حال', v: 'go' }] });
   if (r !== 'go') { if (r === 'fix') goFix(issues); return; }
