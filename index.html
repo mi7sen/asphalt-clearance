@@ -776,15 +776,17 @@ function drawP1(x, d) {
  y += nh + 2;
 
  // ---- signatures
- const sgh = 27, cw3 = (MR - ML) / 3; R(x, ML, y, MR - ML, sgh, { lw: 0.3 });
+ const cw3 = (MR - ML) / 3, th = 5.6, nh2 = 7, sh2 = 15.5, sgh = th + nh2 + sh2;
+ R(x, ML, y, MR - ML, th, { fill: '#dde2e7', stroke: null });
+ R(x, ML, y, MR - ML, sgh, { lw: 0.3 });
+ L(x, ML, y + th, MR, y + th); L(x, ML, y + th + nh2, MR, y + th + nh2);
  L(x, MR - cw3, y, MR - cw3, y + sgh); L(x, MR - 2 * cw3, y, MR - 2 * cw3, y + sgh);
- [['توقيع المهندس (1):', d.eng1, d.sigImg1], ['توقيع المهندس (2):', d.eng2, d.sigImg2], ['توقيع مهندس شركة كوبري:', d.cname, d.sigImg3]].forEach(([lab, nm, img], k) => {
+ [['المهندس (1)', d.eng1, d.sigImg1], ['المهندس (2)', d.eng2, d.sigImg2], ['مهندس شركة كوبري', d.cname, d.sigImg3]].forEach(([lab, nm, img], k) => {
   const hr = MR - k * cw3;
-  FT(x, lab, hr - 2, y + 3.8, cw3 - 4, { pt: 9.5, bold: 1 });
-  FT(x, nm ? 'الاسم: ' + nm : 'الاسم:', hr - 2, y + 8.8, cw3 - 4, { pt: 9 });
-  const ax = hr - cw3 + 3, aw = cw3 - 6;
-  L(x, ax, y + 24.5, ax + aw, y + 24.5, 0.2, '#9aa5b1');
-  if (img) DC(x, img, ax, y + 11.5, aw, 12.5);
+  T(x, lab, hr - cw3 / 2, y + th / 2, { pt: 9.5, bold: 1, align: 'center' });
+  FT(x, 'الاسم: ' + (nm || ''), hr - 2, y + th + nh2 / 2, cw3 - 4, { pt: 9 });
+  T(x, 'التوقيع:', hr - 2, y + th + nh2 + 3, { pt: 8.5, color: '#444' });
+  if (img) DC(x, img, hr - cw3 + 3, y + th + nh2 + 1.5, cw3 - 18, sh2 - 3);
  });
  return out;
 }
