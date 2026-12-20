@@ -143,7 +143,7 @@ input.bad{border-color:var(--no)!important;background:#fff5f5}
 <section class="card">
  <h2>الفحص</h2>
  <div id="qs"></div>
- <p class="note">نعم = سليم / لا = يوجد خلل (اكتب التفاصيل في الملاحظات). الفحص مشياً على الأقدام، وخاصة المناهيل والقليات.</p>
+ <p class="note">نعم = سليم / لا = يوجد خلل، عدا البند 5: نعم = يوجد خلل (اكتب التفاصيل في الملاحظات). الفحص مشياً على الأقدام، وخاصة المناهيل والقليات.</p>
 </section>
 
 <section class="card">
@@ -194,11 +194,14 @@ const Q = [
  ['المناهيل', ['هل أغطية المناهيل ثابتة؟', 'هل مناسيب المناهيل حسب المواصفات؟', 'هل أغطية المناهيل نظيفة وخالية من الأسفلت؟']],
  ['الموقع', ['هل الأرصفة نظيفة وغير متضررة؟', 'هل الموقع وأكتاف الطريق خالية من الأنقاض؟', 'هل الحواجز واللوحات في أماكنها؟']]
 ];
+// Questions where "نعم" means a fault (asked the other way round)
+const INV = new Set([5]);
+const isBad = (n, v) => (INV.has(n) ? v === 'y' : v === 'n');
 const QN = Q.reduce((a, s) => a + s[1].length, 0);
 const YN = [['y', 'نعم', 'y'], ['n', 'لا', 'n'], ['a', 'لا ينطبق', 'a']];
 const ROAD = [['closed', 'مغلق'], ['open', 'مفتوح']];
 const RES = [['ok', 'مقبول', 'y'], ['okr', 'مقبول بملاحظات', 'a'], ['rej', 'مرفوض', 'n']];
-const NOTE = 'نعم = سليم / لا = يوجد خلل (اكتب التفاصيل في الملاحظات). الفحص مشياً على الأقدام، وخاصة المناهيل والقليات.';
+const NOTE = 'نعم = سليم / لا = يوجد خلل، عدا البند 5: نعم = يوجد خلل (اكتب التفاصيل في الملاحظات). الفحص مشياً على الأقدام، وخاصة المناهيل والقليات.';
 const KEY = 'pp_state_v3', OLD = 'postpaving_v1', PROF = 'pp_profile';
 const FIELDS = ['eng1', 'eng2', 'loc', 'pdate', 'trucks', 'opentime', 'notes'];
 
@@ -291,7 +294,7 @@ function optHTML(name, val, label, cls, type) { return `<label class="o ${cls}">
  let h = '', n = 0;
  for (const [s, items] of Q) {
   h += `<div class="sec">${s}</div>`;
-  for (const t of items) { n++; h += `<div class="q" data-n="${n}"><span class="t">${n}. ${t}</span><div class="opts">${YN.map(([v, l, c]) => optHTML('q' + n, v, l, c)).join('')}</div></div>`; }
+  for (const t of items) { n++; h += `<div class="q" data-n="${n}"><span class="t">${n}. ${t}</span><div class="opts">${YN.map(([v, l, c]) => optHTML('q' + n, v, l, INV.has(n) && c !== 'a' ? (c === 'y' ? 'n' : 'y') : c)).join('')}</div></div>`; }
  }
  $('qs').innerHTML = h;
  $('road').innerHTML = ROAD.map(([v, l]) => optHTML('road', v, l, 'k')).join('');
@@ -542,7 +545,7 @@ $('reset').onclick = async () => {
 function check() {
  const out = [], f = st.f, r = st.r;
  const miss = [], no = [];
- for (let i = 1; i <= QN; i++) { if (!r['q' + i]) miss.push(i); if (r['q' + i] === 'n') no.push(i); }
+ for (let i = 1; i <= QN; i++) { if (!r['q' + i]) miss.push(i); if (isBad(i, r['q' + i])) no.push(i); }
  if (!f.loc.trim()) out.push({ t: 'الموقع غير مكتوب (إلزامي)', el: $('loc'), block: true });
  if (miss.length) out.push({ t: `أسئلة بدون إجابة: ${miss.join('، ')}`, el: document.querySelector(`.q[data-n="${miss[0]}"]`), qs: miss });
  const noEng = []; if (!f.eng1.trim()) noEng.push('(1)'); if (!f.eng2.trim()) noEng.push('(2)');
@@ -552,8 +555,8 @@ function check() {
  if (!r.road) out.push({ t: 'حالة الطريق غير محددة', el: $('roadGrp') });
  else if (r.road === 'open' && !f.opentime) out.push({ t: 'الطريق مفتوح بدون تاريخ ووقت الفتح', el: $('opentime') });
  if (!r.res) out.push({ t: 'النتيجة غير محددة', el: $('resGrp') });
- if (no.length && !f.notes.trim()) out.push({ t: `يوجد بند (لا) رقم ${no.join('، ')} والملاحظات فارغة`, el: $('notes') });
- if (no.length && r.res === 'ok') out.push({ t: 'النتيجة «مقبول» مع وجود بند (لا). هل المقصود «مقبول بملاحظات»؟', el: $('resGrp') });
+ if (no.length && !f.notes.trim()) out.push({ t: `يوجد خلل في البند رقم ${no.join('، ')} والملاحظات فارغة`, el: $('notes') });
+ if (no.length && r.res === 'ok') out.push({ t: 'النتيجة «مقبول» مع وجود خلل في أحد البنود. هل المقصود «مقبول بملاحظات»؟', el: $('resGrp') });
  if (!no.length && r.res === 'rej' && !f.notes.trim()) out.push({ t: 'النتيجة «مرفوض» بدون سبب في الملاحظات', el: $('notes') });
  if (st.hasph && !photos.length) out.push({ t: '«صور مرفقة» محددة بدون صور', el: $('hasph') });
  if (!st.hasph && photos.length) out.push({ t: `توجد ${photos.length} صور لكن «صور مرفقة» غير محددة، فلن تُضاف للملف`, el: $('hasph') });
@@ -727,7 +730,7 @@ function drawP1(x, d) {
   y += sh; L(x, ML, y, MR, y);
   for (const q of items) {
    n++; const v = d.r['q' + n];
-   if (v === 'n') R(x, ML, y, MR - ML, qh, { fill: '#fbe3e3', stroke: null });
+   if (isBad(n, v)) R(x, ML, y, MR - ML, qh, { fill: '#fbe3e3', stroke: null });
    T(x, String(n), (cx1 + MR) / 2, y + qh / 2, { pt: 9.5, align: 'center', dir: 'ltr' });
    FT(x, q, cx1 - 2, y + qh / 2, cx1 - cx2 - 4, { pt: 10 });
    CB(x, (cx3 + cx2) / 2, y + qh / 2, v === 'y'); CB(x, (cx4 + cx3) / 2, y + qh / 2, v === 'n'); CB(x, (ML + cx4) / 2, y + qh / 2, v === 'a');
