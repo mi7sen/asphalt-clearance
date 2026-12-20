@@ -88,6 +88,7 @@ input.bad{border-color:var(--no)!important;background:#fff5f5}
 .ph .del{width:100%;border:0;border-top:1px solid var(--line);background:#fafafa;padding:8px;font:inherit;font-size:14px;color:var(--no);cursor:pointer}
 .sigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sig{min-width:0}
+.sig.full{grid-column:1/-1;margin-top:6px}
 .sig b{display:block;font-size:13px;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sig canvas{width:100%;height:120px;border:1.5px dashed #9aa5b1;border-radius:10px;background:#fff;touch-action:none;display:block}
 .sig .btn{margin-top:6px;min-height:38px;padding:6px 10px;font-size:14px;width:100%}
@@ -173,6 +174,7 @@ input.bad{border-color:var(--no)!important;background:#fff5f5}
  <div class="sigs">
   <div class="sig"><b id="sl1">المهندس (1)</b><canvas id="s1"></canvas><button type="button" class="btn sec2" data-c="s1">مسح التوقيع</button></div>
   <div class="sig"><b id="sl2">المهندس (2)</b><canvas id="s2"></canvas><button type="button" class="btn sec2" data-c="s2">مسح التوقيع</button></div>
+  <div class="sig full"><label class="f" for="cname">اسم مهندس شركة كوبري</label><input type="text" id="cname" placeholder="الاسم" autocomplete="off"><b style="margin-top:8px">توقيع مهندس شركة كوبري</b><canvas id="s3"></canvas><button type="button" class="btn sec2" data-c="s3">مسح التوقيع</button></div>
  </div>
 </section>
 </div>
@@ -203,7 +205,7 @@ const ROAD = [['closed', 'مغلق'], ['open', 'مفتوح']];
 const RES = [['ok', 'مقبول', 'y'], ['okr', 'مقبول بملاحظات', 'a'], ['rej', 'مرفوض', 'n']];
 const NOTE = 'نعم = سليم / لا = يوجد خلل (اكتب التفاصيل في الملاحظات). الفحص مشياً على الأقدام، وخاصة المناهيل والقليات.';
 const KEY = 'pp_state_v3', OLD = 'postpaving_v1', PROF = 'pp_profile';
-const FIELDS = ['eng1', 'eng2', 'loc', 'pdate', 'trucks', 'opentime', 'notes'];
+const FIELDS = ['eng1', 'eng2', 'loc', 'pdate', 'trucks', 'opentime', 'notes', 'cname'];
 
 // ================= Helpers =================
 const $ = (id) => document.getElementById(id);
@@ -263,8 +265,8 @@ function saveProfile() { try { localStorage.setItem(PROF, JSON.stringify({ eng1:
 function freshState() {
  const p = loadProfile();
  return { v: 2, reportNo: newReportNo(), created: Date.now(), started: 0,
-  f: { eng1: p.eng1 || '', eng2: p.eng2 || '', loc: '', pdate: yesterday(), trucks: '', opentime: '', notes: '' },
-  r: {}, hasph: false, coords: null, sig: { s1: '', s2: '' } };
+  f: { eng1: p.eng1 || '', eng2: p.eng2 || '', loc: '', pdate: yesterday(), trucks: '', opentime: '', notes: '', cname: '' },
+  r: {}, hasph: false, coords: null, sig: { s1: '', s2: '', s3: '' } };
 }
 function loadState() {
  try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 2) return s; } catch (e) {}
@@ -532,7 +534,7 @@ function applyState() {
  $('loc').classList.remove('bad');
  $('hasph').checked = !!st.hasph; $('repno').textContent = st.reportNo;
  updCoords(); updOpenRow(); updPhSec(); updSigNames(); updProgress();
- sig.s1.load(st.sig.s1); sig.s2.load(st.sig.s2);
+ sig.s1.load(st.sig.s1); sig.s2.load(st.sig.s2); sig.s3.load(st.sig.s3 || '');
 }
 $('reset').onclick = async () => {
  const ok = await modal({ title: 'نموذج جديد', body: 'سيتم مسح الإجابات والصور والتواقيع. أسماء المهندسين تبقى كما هي.', buttons: [{ t: 'إلغاء', v: 0 }, { t: 'مسح وبدء نموذج جديد', v: 1, cls: 'danger' }] });
@@ -567,6 +569,7 @@ function check() {
  }
  const noSig = []; if (!st.sig.s1) noSig.push('(1)'); if (!st.sig.s2) noSig.push('(2)');
  if (noSig.length) out.push({ t: `توقيع المهندس ${noSig.join(' و ')} ناقص`, el: $('sigCard') });
+ if (!(f.cname || '').trim() || !st.sig.s3) out.push({ t: 'اسم أو توقيع مهندس شركة كوبري ناقص', el: $('cname') });
  return out;
 }
 function goFix(issues) {
@@ -676,7 +679,7 @@ function snapshot() {
  return {
   reportNo: st.reportNo, eng1: f.eng1.trim(), eng2: f.eng2.trim(), loc: f.loc.trim(), pdate: f.pdate || '', trucks: String(f.trucks || '').trim(),
   opentime: f.opentime ? f.opentime.replace('T', ' ') : '', notes: f.notes.trim(), r: Object.assign({}, st.r),
-  hasph: !!st.hasph, photos: st.hasph ? photos.slice() : [], coords: st.coords, sig1: st.sig.s1, sig2: st.sig.s2,
+  hasph: !!st.hasph, photos: st.hasph ? photos.slice() : [], coords: st.coords, sig1: st.sig.s1, sig2: st.sig.s2, sig3: st.sig.s3 || '', cname: (f.cname || '').trim(),
   inspDate: fmtDT(st.started || Date.now())
  };
 }
@@ -764,7 +767,7 @@ function drawP1(x, d) {
  y += prh + 2;
 
  // ---- notes
- const nh = 34.5, avail = nh - 6.5;
+ const nh = 31.5, avail = nh - 6.5;
  R(x, ML, y, MR - ML, nh, { lw: 0.3 }); T(x, 'ملاحظات:', MR - 2, y + 3.4, { pt: 9.5, bold: 1 });
  let lines = [], pt = 10, lh = 0, fit = false;
  for (const p of [10, 9.5, 9, 8.5, 8]) { lines = WR(x, d.notes, MR - ML - 4, p); lh = p * 0.3528 * 1.5; pt = p; if (lines.length * lh <= avail) { fit = true; break; } }
@@ -773,13 +776,15 @@ function drawP1(x, d) {
  y += nh + 2;
 
  // ---- signatures
- const sgh = 24; R(x, ML, y, MR - ML, sgh, { lw: 0.3 }); L(x, mid, y, mid, y + sgh);
- [[MR, d.eng1, d.sigImg1, 1], [mid, d.eng2, d.sigImg2, 2]].forEach(([hr, nm, img, k]) => {
-  T(x, `توقيع المهندس (${k}):`, hr - 2, y + 4, { pt: 9.5, bold: 1 });
-  FT(x, nm ? 'الاسم: ' + nm : 'الاسم:', hr - 2, y + 10, 37, { pt: 9 });
-  const ax = hr - 95 + 2.5, aw = 50;
-  L(x, ax, y + 20.5, ax + aw, y + 20.5, 0.2, '#9aa5b1');
-  if (img) DC(x, img, ax, y + 2, aw, 17.5);
+ const sgh = 27, cw3 = (MR - ML) / 3; R(x, ML, y, MR - ML, sgh, { lw: 0.3 });
+ L(x, MR - cw3, y, MR - cw3, y + sgh); L(x, MR - 2 * cw3, y, MR - 2 * cw3, y + sgh);
+ [['توقيع المهندس (1):', d.eng1, d.sigImg1], ['توقيع المهندس (2):', d.eng2, d.sigImg2], ['توقيع مهندس شركة كوبري:', d.cname, d.sigImg3]].forEach(([lab, nm, img], k) => {
+  const hr = MR - k * cw3;
+  FT(x, lab, hr - 2, y + 3.8, cw3 - 4, { pt: 9.5, bold: 1 });
+  FT(x, nm ? 'الاسم: ' + nm : 'الاسم:', hr - 2, y + 8.8, cw3 - 4, { pt: 9 });
+  const ax = hr - cw3 + 3, aw = cw3 - 6;
+  L(x, ax, y + 24.5, ax + aw, y + 24.5, 0.2, '#9aa5b1');
+  if (img) DC(x, img, ax, y + 11.5, aw, 12.5);
  });
  return out;
 }
@@ -876,7 +881,7 @@ function fileName(d) {
 async function buildPDF() {
  await fontsReady();
  const d = snapshot();
- [d.sigImg1, d.sigImg2] = await Promise.all([trimSig(d.sig1), trimSig(d.sig2)]);
+ [d.sigImg1, d.sigImg2, d.sigImg3] = await Promise.all([trimSig(d.sig1), trimSig(d.sig2), trimSig(d.sig3)]);
  const pages = [];
  const p1 = newPage(); const r1 = drawP1(p1.x, d); pages.push(Object.assign(p1, { annots: r1.link ? [r1.link] : [] }));
  if (r1.overflow) {
@@ -978,7 +983,7 @@ async function init() {
  st = loadState();
  if (!st.f.pdate) st.f.pdate = yesterday();
  saveState();
- initSig('s1'); initSig('s2');
+ initSig('s1'); initSig('s2'); initSig('s3');
  applyState();
  await loadPhotos(); renderPhotos();
  showInstall(); registerSW();
