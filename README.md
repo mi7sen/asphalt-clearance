@@ -5,7 +5,7 @@
 Live: https://mi7sen.github.io/asphalt-clearance/
 
 ## What it does
-- Engineers fill the 15 yes/no checks on the phone, add photos and sign.
+- Engineers fill the 14 yes/no checks on the phone, add photos and sign.
 - Exports a real A4 PDF on the phone and shares it (WhatsApp, email, Files) or prints it.
 - Works offline after the first visit; can be added to the home screen.
 - Keeps the form, photos and signatures on the phone until "نموذج جديد".
