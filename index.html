@@ -128,8 +128,8 @@ input.bad{border-color:var(--no)!important;background:#fff5f5}
 
 <section class="card">
  <h2>البيانات</h2>
- <label class="f">المهندسان</label>
- <div class="two"><input type="text" id="eng1" placeholder="المهندس (1)" autocomplete="off" aria-label="المهندس 1"><input type="text" id="eng2" placeholder="المهندس (2)" autocomplete="off" aria-label="المهندس 2"></div>
+ <label class="f">المراقبان</label>
+ <div class="two"><input type="text" id="eng1" placeholder="المراقب (1)" autocomplete="off" aria-label="المراقب 1"><input type="text" id="eng2" placeholder="المراقب (2)" autocomplete="off" aria-label="المراقب 2"></div>
  <label class="f" for="loc">الموقع <span class="req">* إلزامي</span></label>
  <div class="locrow"><input type="text" id="loc" placeholder="اسم الطريق / من – إلى" autocomplete="off" required aria-required="true"><button type="button" class="btn sec2" id="gps"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>GPS</span></button></div>
  <div class="coords" id="coords" hidden><a id="maplink" target="_blank" rel="noopener"></a><button type="button" class="lnk" id="clrgps">إزالة</button></div>
@@ -172,9 +172,9 @@ input.bad{border-color:var(--no)!important;background:#fff5f5}
 <section class="card" id="sigCard">
  <h2>التوقيع</h2>
  <div class="sigs">
-  <div class="sig"><b id="sl1">المهندس (1)</b><canvas id="s1"></canvas><button type="button" class="btn sec2" data-c="s1">مسح التوقيع</button></div>
-  <div class="sig"><b id="sl2">المهندس (2)</b><canvas id="s2"></canvas><button type="button" class="btn sec2" data-c="s2">مسح التوقيع</button></div>
-  <div class="sig full"><label class="f" for="cname">اسم مهندس شركة كوبري</label><input type="text" id="cname" placeholder="الاسم" autocomplete="off"><b style="margin-top:8px">توقيع مهندس شركة كوبري</b><canvas id="s3"></canvas><button type="button" class="btn sec2" data-c="s3">مسح التوقيع</button></div>
+  <div class="sig"><b id="sl1">المراقب (1)</b><canvas id="s1"></canvas><button type="button" class="btn sec2" data-c="s1">مسح التوقيع</button></div>
+  <div class="sig"><b id="sl2">المراقب (2)</b><canvas id="s2"></canvas><button type="button" class="btn sec2" data-c="s2">مسح التوقيع</button></div>
+  <div class="sig full"><label class="f" for="cname">اسم مراقب المقاول</label><input type="text" id="cname" placeholder="الاسم" autocomplete="off"><b style="margin-top:8px">توقيع مراقب المقاول</b><canvas id="s3"></canvas><button type="button" class="btn sec2" data-c="s3">مسح التوقيع</button></div>
  </div>
 </section>
 </div>
@@ -340,8 +340,8 @@ function initSig(id) {
 }
 document.querySelectorAll('[data-c]').forEach((b) => { b.onclick = () => { const id = b.dataset.c; sig[id].clear(); st.sig[id] = ''; saveState(); }; });
 function updSigNames() {
- $('sl1').textContent = 'توقيع: ' + (st.f.eng1.trim() || 'المهندس (1)');
- $('sl2').textContent = 'توقيع: ' + (st.f.eng2.trim() || 'المهندس (2)');
+ $('sl1').textContent = 'توقيع: ' + (st.f.eng1.trim() || 'المراقب (1)');
+ $('sl2').textContent = 'توقيع: ' + (st.f.eng2.trim() || 'المراقب (2)');
 }
 
 // ================= Photos (kept on the phone in IndexedDB) =================
@@ -537,7 +537,7 @@ function applyState() {
  sig.s1.load(st.sig.s1); sig.s2.load(st.sig.s2); sig.s3.load(st.sig.s3 || '');
 }
 $('reset').onclick = async () => {
- const ok = await modal({ title: 'نموذج جديد', body: 'سيتم مسح الإجابات والصور والتواقيع. أسماء المهندسين تبقى كما هي.', buttons: [{ t: 'إلغاء', v: 0 }, { t: 'مسح وبدء نموذج جديد', v: 1, cls: 'danger' }] });
+ const ok = await modal({ title: 'نموذج جديد', body: 'سيتم مسح الإجابات والصور والتواقيع. أسماء المراقبين تبقى كما هي.', buttons: [{ t: 'إلغاء', v: 0 }, { t: 'مسح وبدء نموذج جديد', v: 1, cls: 'danger' }] });
  if (!ok) return;
  st = freshState(); photos = []; await savePhotos(true); saveState();
  applyState(); renderPhotos(); window.scrollTo(0, 0); toast('تم إنشاء نموذج جديد');
@@ -551,7 +551,7 @@ function check() {
  if (!f.loc.trim()) out.push({ t: 'الموقع غير مكتوب (إلزامي)', el: $('loc'), block: true });
  if (miss.length) out.push({ t: `أسئلة بدون إجابة: ${miss.join('، ')}`, el: document.querySelector(`.q[data-n="${miss[0]}"]`), qs: miss });
  const noEng = []; if (!f.eng1.trim()) noEng.push('(1)'); if (!f.eng2.trim()) noEng.push('(2)');
- if (noEng.length) out.push({ t: `اسم المهندس ${noEng.join(' و ')} غير مكتوب`, el: $(f.eng1.trim() ? 'eng2' : 'eng1') });
+ if (noEng.length) out.push({ t: `اسم المراقب ${noEng.join(' و ')} غير مكتوب`, el: $(f.eng1.trim() ? 'eng2' : 'eng1') });
  if (!f.pdate) out.push({ t: 'تاريخ الفرش غير محدد', el: $('pdate') });
  if (!String(f.trucks).trim()) out.push({ t: 'عدد الشاحنات غير مكتوب', el: $('trucks') });
  if (!r.road) out.push({ t: 'حالة الطريق غير محددة', el: $('roadGrp') });
@@ -568,8 +568,8 @@ function check() {
   if (old.length) out.push({ t: `صورة رقم ${old.join('، ')} ملتقطة قبل تاريخ الفرش. تأكد أنها صور اليوم الصحيح.`, el: $('phsec') });
  }
  const noSig = []; if (!st.sig.s1) noSig.push('(1)'); if (!st.sig.s2) noSig.push('(2)');
- if (noSig.length) out.push({ t: `توقيع المهندس ${noSig.join(' و ')} ناقص`, el: $('sigCard') });
- if (!(f.cname || '').trim() || !st.sig.s3) out.push({ t: 'اسم أو توقيع مهندس شركة كوبري ناقص', el: $('cname') });
+ if (noSig.length) out.push({ t: `توقيع المراقب ${noSig.join(' و ')} ناقص`, el: $('sigCard') });
+ if (!(f.cname || '').trim() || !st.sig.s3) out.push({ t: 'اسم أو توقيع مراقب المقاول ناقص', el: $('cname') });
  return out;
 }
 function goFix(issues) {
@@ -696,7 +696,7 @@ function drawP1(x, d) {
 
  // ---- details table
  let y = 28.5; const rh = 7.4, lw = 30, vR = MR - lw, vw = vR - ML, half = vw / 2;
- const labels = ['المهندسان', 'الموقع', 'نوع الأسفلت', 'تاريخ الفرش', 'عدد الشاحنات'];
+ const labels = ['المراقبان', 'الموقع', 'نوع الأسفلت', 'تاريخ الفرش', 'عدد الشاحنات'];
  R(x, vR, y, lw, rh * labels.length, { fill: '#eef0f2', stroke: null });
  labels.forEach((lab, i) => { T(x, lab, MR - 2, y + i * rh + rh / 2, { pt: 9.5, bold: 1 }); if (i) L(x, ML, y + i * rh, MR, y + i * rh); });
  L(x, vR, y, vR, y + rh * labels.length); L(x, ML + half, y, ML + half, y + rh);
@@ -781,7 +781,7 @@ function drawP1(x, d) {
  R(x, ML, y, MR - ML, sgh, { lw: 0.3 });
  L(x, ML, y + th, MR, y + th); L(x, ML, y + th + nh2, MR, y + th + nh2);
  L(x, MR - cw3, y, MR - cw3, y + sgh); L(x, MR - 2 * cw3, y, MR - 2 * cw3, y + sgh);
- [['المهندس (1)', d.eng1, d.sigImg1], ['المهندس (2)', d.eng2, d.sigImg2], ['مهندس شركة كوبري', d.cname, d.sigImg3]].forEach(([lab, nm, img], k) => {
+ [['المراقب (1)', d.eng1, d.sigImg1], ['المراقب (2)', d.eng2, d.sigImg2], ['مراقب المقاول', d.cname, d.sigImg3]].forEach(([lab, nm, img], k) => {
   const hr = MR - k * cw3;
   T(x, lab, hr - cw3 / 2, y + th / 2, { pt: 9.5, bold: 1, align: 'center' });
   FT(x, 'الاسم: ' + (nm || ''), hr - 2, y + th + nh2 / 2, cw3 - 4, { pt: 9 });
