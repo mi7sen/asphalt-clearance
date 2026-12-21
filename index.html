@@ -128,7 +128,7 @@ input.bad{border-color:var(--no)!important;background:#fff5f5}
 
 <section class="card">
  <h2>البيانات</h2>
- <label class="f">المراقبان</label>
+ <label class="f">المراقبين</label>
  <div class="two"><input type="text" id="eng1" placeholder="المراقب (1)" autocomplete="off" aria-label="المراقب 1"><input type="text" id="eng2" placeholder="المراقب (2)" autocomplete="off" aria-label="المراقب 2"></div>
  <label class="f" for="loc">الموقع <span class="req">* إلزامي</span></label>
  <div class="locrow"><input type="text" id="loc" placeholder="اسم الطريق / من – إلى" autocomplete="off" required aria-required="true"><button type="button" class="btn sec2" id="gps"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>GPS</span></button></div>
@@ -696,7 +696,7 @@ function drawP1(x, d) {
 
  // ---- details table
  let y = 28.5; const rh = 7.4, lw = 30, vR = MR - lw, vw = vR - ML, half = vw / 2;
- const labels = ['المراقبان', 'الموقع', 'نوع الأسفلت', 'تاريخ الفرش', 'عدد الشاحنات'];
+ const labels = ['المراقبين', 'الموقع', 'نوع الأسفلت', 'تاريخ الفرش', 'عدد الشاحنات'];
  R(x, vR, y, lw, rh * labels.length, { fill: '#eef0f2', stroke: null });
  labels.forEach((lab, i) => { T(x, lab, MR - 2, y + i * rh + rh / 2, { pt: 9.5, bold: 1 }); if (i) L(x, ML, y + i * rh, MR, y + i * rh); });
  L(x, vR, y, vR, y + rh * labels.length); L(x, ML + half, y, ML + half, y + rh);
